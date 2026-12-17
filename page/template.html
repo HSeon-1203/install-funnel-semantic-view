@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설치부터 가입까지 — 질문이 답이 되는 길</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root { --ink:#14213d; --sub:#5b6579; --line:#dde2ea; --soft:#f5f7fa; --point:#2f5bea; --tint:#edf2ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:#fff; color:var(--ink); font:15px/1.6 Pretendard,"Malgun Gothic",sans-serif; word-break:keep-all; }
+main { max-width:1360px; margin:0 auto; padding:40px 32px 80px; }
+h1 { margin:0 0 8px; font-size:30px; line-height:1.3; letter-spacing:-.02em; }
+.lead { margin:0; color:var(--sub); font-size:16px; max-width:1000px; }
+.facts { display:flex; flex-wrap:wrap; gap:6px 20px; margin:12px 0 22px; padding:0; list-style:none; color:var(--sub); font-size:14px; }
+.answer { min-height:118px; margin-bottom:26px; padding:16px 20px; background:var(--tint); border-radius:8px; }
+.answer p { margin:0 0 2px; color:var(--sub); } .answer b { display:block; font-size:20px; line-height:1.5; letter-spacing:-.01em; }
+@media (min-width:981px) { .detail .ask, .detail h3 { display:none; } }
+.facts b { color:var(--ink); }
+.map { position:relative; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr) minmax(0,1.6fr) minmax(0,.85fr); gap:0 52px; align-items:start; }
+svg.lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+svg.lines path { fill:none; stroke:#cdd4df; stroke-width:1.2; transition:opacity .15s; }
+svg.lines path.on { stroke:var(--point); stroke-width:2; }
+svg.lines path.off { opacity:.18; }
+.col { position:relative; display:flex; flex-direction:column; gap:8px; }
+.col h2 { margin:0 0 4px; font-size:15px; }
+.col h2 small { display:block; font-weight:400; font-size:13px; color:var(--sub); }
+.group { margin:10px 0 0; font-size:13px; color:var(--sub); }
+.node { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px 13px; cursor:pointer; transition:opacity .15s,border-color .15s; }
+.node b { display:block; font-size:15px; line-height:1.4; }
+.node span { display:block; font-size:13px; line-height:1.45; color:var(--sub); }
+.node:hover { border-color:var(--ink); }
+.node:focus-visible { outline:2px solid var(--point); outline-offset:2px; }
+.node.on { border-color:var(--point); background:var(--tint); }
+.node.sel { background:var(--point); border-color:var(--point); color:#fff; }
+.node.sel span { color:#e3eaff; }
+.node.off { opacity:.5; }
+.q { padding:9px 14px; }
+.m { padding:5px 12px; } .m b { font-size:14px; font-weight:600; }
+.col:has(.m) { gap:6px; }
+.tb { padding:12px 14px; }
+.tb + .tb { margin-top:6px; }
+.node .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.node .join { margin-top:7px; font-size:12px; }
+.node .chips i { font-style:normal; font-size:12px; line-height:1.4; padding:2px 7px; border-radius:4px; background:var(--soft); color:var(--sub); }
+.node .chips i.hit { background:var(--ink); color:#fff; }
+.detail { margin-top:36px; border-top:2px solid var(--ink); padding-top:24px; }
+.detail .ask { margin:0 0 4px; color:var(--sub); }
+.detail h3 { margin:0 0 10px; font-size:22px; line-height:1.45; letter-spacing:-.01em; max-width:980px; }
+.detail .note { margin:0 0 20px; max-width:900px; color:var(--sub); }
+.detail .note b { color:var(--ink); }
+.two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; align-items:start; }
+.detail .sub { margin:-4px 0 8px; font-size:13px; color:var(--sub); }
+.two h4, .detail h4 { margin:0 0 8px; font-size:15px; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+th { text-align:left; vertical-align:bottom; font-weight:600; font-size:13px; line-height:1.4; color:var(--sub); border-bottom:1px solid var(--ink); padding:6px 10px 6px 0; }
+td { border-bottom:1px solid var(--line); padding:8px 10px 8px 0; white-space:nowrap; }
+td.wrap { white-space:normal; }
+td .bar { display:block; height:5px; margin-top:4px; width:100%; min-width:64px; background:var(--soft); border-radius:0 3px 3px 0; }
+td .bar i { display:block; height:100%; background:#8da2d8; border-radius:0 3px 3px 0; }
+tr.hot td { font-weight:700; background:var(--tint); }
+tr.hot td:first-child { box-shadow:-8px 0 0 var(--tint); }
+tr.hot .bar i { background:var(--point); }
+pre { margin:0; padding:16px; background:var(--soft); border-radius:8px; overflow:auto; max-height:520px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 Consolas,Pretendard,"Malgun Gothic",monospace; }
+pre .c { color:#6b7688; } pre .k { color:var(--point); }
+.basis { margin-top:56px; border-top:1px solid var(--line); padding-top:28px; }
+.basis h2 { margin:0 0 4px; font-size:20px; } .basis > p { margin:0 0 20px; color:var(--sub); }
+.rules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 48px; margin:0; padding:0; list-style:none; }
+.rules b { display:block; } .rules span { display:block; color:var(--sub); }
+.basis h3 { margin:36px 0 8px; font-size:16px; } .basis ul.out { margin:0; padding-left:18px; } .basis ul.out span { color:var(--sub); }
+@media (max-width:980px) {
+  .answer, .group { display:none; }
+  main { padding:24px 18px 60px; } h1 { font-size:24px; }
+  .map,.two,.rules { grid-template-columns:minmax(0,1fr); gap:24px; } svg.lines { display:none; }
+  .node.off:not(.q) { display:none; } .q.off { opacity:1; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>질문 하나가 어떤 데이터로 답이 되나</h1>
+  <p class="lead">가상 모바일 게임 3개를 설치한 사람이 어디까지 갔고 왜 가입하지 않았는지. 왼쪽 질문을 누르면 답과 함께 어떤 지표와 테이블을 거쳐 원천까지 가는지 이어진다. 가운데 두 칸, 지표와 정리한 테이블을 적어 둔 것이 AI가 읽는 <b>시맨틱 뷰</b>다.</p>
+  <ul class="facts" id="facts"></ul>
+  <div class="answer" id="answer"></div>
+  <div class="map" id="map"><svg class="lines" id="lines" aria-hidden="true"></svg></div>
+  <section class="detail" id="detail" aria-live="polite"></section>
+  <section class="basis" id="basis"></section>
+</main>
+<script>
+const D = /*DATA*/null;
+const SOURCE = {
+  raw_installs: ["설치 기록", "설치 번호 · 시각 · OS · 국가 · 캠페인"],
+  raw_step_logs: ["단계 로그", "단계마다 도달한 시각. 번호의 뜻은 단계 순서표에"],
+  raw_signups: ["가입 기록", "계정이 만들어진 시각과 설치 번호"],
+  raw_logins: ["로그인 기록", "어느 설치에서 어느 계정이 들어왔나"],
+  games: ["게임 목록", "장르 · 단계 로그를 모으기 시작한 날"],
+  step_master: ["단계 순서표", "게임마다 다른 단계 순서와 이름"],
+  campaigns: ["캠페인 사전", "캠페인 번호 · 이름 · 매체"]
+};
+const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const tables = D.view.tables, metrics = D.metrics;
+const colsOf = t => ["dimensions", "time_dimensions", "facts"].flatMap(k => (t[k] || []).map(c => ({ ...c, kind: { dimensions: "나누는 기준", time_dimensions: "시간", facts: "값" }[k] })));
+const num = v => typeof v === "number" ? v.toLocaleString("ko-KR") : v;
+
+$("facts").innerHTML = [["질문", D.questions.length], ["지표", metrics.length], ["정리한 테이블", tables.length], ["원천 테이블", Object.keys(SOURCE).length]]
+  .map(([k, v]) => `<li>${k} <b>${v}</b></li>`).join("") + `<li>SQL 없이 다시 계산한 정답과 <b>${D.questions.length}개 중 ${D.same}개 같음</b></li><li>모두 가상 데이터</li>`;
+
+/* 네 칸 */
+const nodes = {}, edges = [];
+function column(title, sub) { const c = make("div", "col"), h = make("h2", null, title); h.appendChild(make("small", null, sub)); c.appendChild(h); $("map").appendChild(c); return c; }
+function node(col, id, cls, title, sub) { const b = make("button", "node " + cls); b.type = "button"; b.appendChild(make("b", null, title)); if (sub) b.appendChild(make("span", null, sub)); b.onclick = () => pick(id); col.appendChild(b); nodes[id] = b; return b; }
+
+const c1 = column("질문", "눌러 보세요");
+D.questions.forEach(q => node(c1, q.id, "q", q.title, q.example));
+const c2 = column("지표", "무엇을 세나");
+[...tables.map(t => [t.label + "에서", metrics.filter(m => !m.from_metrics && m.tables[0] === t.name)]), ["두 테이블을 나눠서", metrics.filter(m => m.from_metrics)]]
+  .forEach(([name, list]) => { c2.appendChild(make("div", "group", name)); list.forEach(m => node(c2, m.name, "m", m.label)); });
+const c3 = column("정리한 테이블", "색이 켜진 칸이 이 질문에 쓰는 칸");
+tables.forEach(t => {
+  const b = node(c3, t.name, "tb", t.label, t.description), w = make("span", "chips");
+  colsOf(t).forEach(c => { const i = make("i", null, c.name); i.dataset.col = c.name; i.title = c.description; w.appendChild(i); });
+  b.appendChild(w);
+  if (D.view.relationships.some(r => r.left_table === t.name)) b.appendChild(make("span", "join", "설치 번호로 「설치」와 이어진다"));
+});
+const c4 = column("원천 테이블", "게임이 남긴 그대로");
+Object.entries(SOURCE).forEach(([id, s]) => node(c4, id, "", s[0], s[1]));
+
+D.questions.forEach(q => q.metrics.forEach(m => edges.push([q.id, m])));
+metrics.forEach(m => m.tables.forEach(t => edges.push([m.name, t])));
+Object.entries(D.reads).forEach(([t, list]) => list.forEach(s => edges.push([t, s])));
+
+/* 누른 것과 이어진 것 */
+function linked(id) {
+  const on = new Set([id]);
+  const go = (from, to) => { let more = true; while (more) { more = false; edges.forEach(e => { if (on.has(e[from]) && !on.has(e[to]) && trail.has(e[from])) { on.add(e[to]); trail.add(e[to]); more = true; } }); } };
+  let trail = new Set([id]); go(0, 1);
+  trail = new Set([id]); go(1, 0);
+  const q = D.questions.find(x => x.id === id);
+  if (q) q.tables.forEach(t => { on.add(t); D.reads[t].forEach(s => on.add(s)); });
+  return on;
+}
+function columnsUsed(q) {
+  const code = q.query.replace(/--.*/g, "").replace(/"[^"]*"|'[^']*'/g, "");
+  return new Set(tables.filter(t => q.tables.includes(t.name)).flatMap(t => colsOf(t).map(c => c.name).filter(c => new RegExp("\\b" + c + "\\b").test(code)).map(c => t.name + "." + c)));
+}
+
+const NS = "http://www.w3.org/2000/svg"; let paths = [], current = null;
+function draw() {
+  const box = $("map").getBoundingClientRect(); $("lines").innerHTML = ""; paths = [];
+  const line = (a, b, d) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.ends = [a, b]; $("lines").appendChild(p); paths.push(p); };
+  edges.forEach(([a, b]) => {
+    const r = nodes[a].getBoundingClientRect(), s = nodes[b].getBoundingClientRect();
+    const x1 = r.right - box.left, y1 = r.top + r.height / 2 - box.top, x2 = s.left - box.left, y2 = s.top + s.height / 2 - box.top, m = (x1 + x2) / 2;
+    line(a, b, `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`);
+  });
+  paint();
+}
+function paint() {
+  const on = linked(current), q = D.questions.find(x => x.id === current), used = q ? columnsUsed(q) : new Set();
+  Object.entries(nodes).forEach(([id, n]) => { n.classList.toggle("sel", id === current); n.classList.toggle("on", on.has(id) && id !== current); n.classList.toggle("off", !on.has(id)); n.setAttribute("aria-pressed", id === current); });
+  tables.forEach(t => nodes[t.name].querySelectorAll("i").forEach(i => i.classList.toggle("hit", used.has(t.name + "." + i.dataset.col))));
+  paths.forEach(p => { const lit = p.ends.every(e => on.has(e)); p.classList.toggle("on", lit); p.classList.toggle("off", !lit); if (lit) $("lines").appendChild(p); });
+}
+
+/* 아래 자세한 내용 */
+function code(sql) {
+  const p = make("pre"), safe = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  p.innerHTML = sql.trim().split("\n").map(l => { const i = l.indexOf("--"), a = i < 0 ? l : l.slice(0, i), c = i < 0 ? "" : l.slice(i);
+    return safe(a).replace(/\b(CREATE OR REPLACE TABLE|WITH|SELECT|DISTINCT|FROM|LEFT JOIN|CROSS JOIN|JOIN|ON|WHERE|GROUP BY|ORDER BY|CASE|WHEN|THEN|ELSE|END|AND|OR|AS|BETWEEN|UNION ALL|USING|IS NOT NULL|OVER|PARTITION BY|DESC)\b/g, '<span class="k">$1</span>') + (c ? `<span class="c">${safe(c)}</span>` : ""); }).join("\n");
+  return p;
+}
+function grid(cols, rows, hot = [], empty = "–") {
+  const t = make("table"), h = make("tr"); cols.forEach(c => h.appendChild(make("th", null, c))); t.appendChild(h);
+  rows.forEach((r, i) => { const tr = make("tr", hot.includes(i) ? "hot" : ""); r.forEach((v, k) => {
+    const td = make("td", null, typeof v === "number" && /%p\)$/.test(cols[k]) ? (v > 0 ? "+" : "") + v.toFixed(1) : num(v)); if (typeof v === "number" && /\(%\)$/.test(cols[k])) { td.textContent = v.toFixed(1); const b = make("span", "bar"), f = make("i"); f.style.width = Math.min(v, 100) + "%"; b.appendChild(f); td.appendChild(b); }
+    if (v === null) td.textContent = empty; tr.appendChild(td); }); t.appendChild(tr); });
+  const w = make("div", "scroll"); w.appendChild(t); return w;
+}
+function part(title, child, sub) { const d = make("div"); d.appendChild(make("h4", null, title)); if (sub) d.appendChild(make("p", "sub", sub)); d.appendChild(child); return d; }
+function list(head, rows) { const w = grid(head, rows); w.querySelectorAll("td:last-child").forEach(td => td.className = "wrap"); return w; }
+function detail(id) {
+  const box = $("detail"); box.innerHTML = "";
+  const top = (ask, title, note, label) => { box.appendChild(make("p", "ask", ask)); box.appendChild(make("h3", null, title)); $("answer").replaceChildren(make("p", null, ask), make("b", null, title)); if (note) { const n = make("p", "note"); if (label) n.appendChild(make("b", null, label + " ")); n.appendChild(document.createTextNode(note)); box.appendChild(n); } };
+  const two = (...kids) => { const d = make("div", "two"); kids.forEach(k => d.appendChild(k)); box.appendChild(d); };
+  const q = D.questions.find(x => x.id === id), m = metrics.find(x => x.name === id), t = tables.find(x => x.name === id);
+  if (q) { top("“" + q.example + "”", q.answer, q.note, "읽을 때 주의할 점."); two(part("결과", grid(q.cols, q.rows, q.hot, q.empty), q.period), part("이 답을 만든 SQL", code(q.query))); }
+  else if (m) { top("지표 · " + m.name, m.label, m.description); two(part(m.from_metrics ? "세는 식 — 먼저 센 두 지표를 나눈다" : "세는 식", code(m.expr)), part("이 지표를 쓰는 질문", list(["질문", "예"], D.questions.filter(x => x.metrics.includes(id)).map(x => [x.title, x.example])))); }
+  else if (t) { top("정리한 테이블 · " + t.name + " · " + num(D.counts[id]) + "행", t.label, t.description); two(part("칸", list(["이름", "쓰임", "뜻"], colsOf(t).map(c => [c.name, c.kind, c.description]))), part("만드는 SQL", code(D.sql[id]))); }
+  else { top("원천 테이블 · " + id + " · " + num(D.counts[id]) + "행", SOURCE[id][0], SOURCE[id][1]); const s = D.samples[id], raw = id.startsWith("raw_");
+    box.appendChild(part(raw ? "설치 한 건을 따라가 본 예" : "전체 내용", grid(s.cols, s.rows), raw ? "게임 C를 설치하고 가입까지 간 한 건. 시각은 저장된 그대로 UTC다" : "")); }
+}
+{ const b = $("basis"), list = make("ul", "rules"), out = make("ul", "out");
+  b.appendChild(make("h2", null, "세는 기준과 이유")); b.appendChild(make("p", null, "같은 질문에 누가 답해도 같은 숫자가 나오도록 먼저 정한 것"));
+  D.decisions.rules.forEach(r => { const li = make("li"); li.appendChild(make("b", null, r.title)); li.appendChild(document.createTextNode(r.rule)); li.appendChild(make("span", null, r.why)); list.appendChild(li); });
+  b.appendChild(list); b.appendChild(make("h3", null, "이 데이터로 답하지 않는 것"));
+  D.decisions.outside.forEach(o => { const li = make("li", null, o.what + " "); li.appendChild(make("span", null, "— " + o.why)); out.appendChild(li); }); b.appendChild(out); }
+function pick(id) { current = id; paint(); detail(id); }
+current = location.hash.slice(1) in nodes ? location.hash.slice(1) : "q2";
+detail(current); draw();
+addEventListener("resize", draw);
+if (document.fonts) document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
